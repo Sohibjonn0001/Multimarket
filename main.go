@@ -8,14 +8,38 @@ import (
 	"sync"
 )
 
+func main() {
+	// Раздача статических файлов фронтенда
+	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "index.html")
+	})
+	http.HandleFunc("/style.css", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "style.css")
+	})
+	http.HandleFunc("/script.js", func(w http.ResponseWriter, r *http.Request) {
+		http.ServeFile(w, r, "script.js")
+	})
+
+	// API Маршруты
+	http.HandleFunc("/api/register", handleRegister)
+	http.HandleFunc("/api/login", handleLogin)
+	http.HandleFunc("/api/shops", handleShops)
+	http.HandleFunc("/api/products", handleProducts)
+
+	fmt.Println("Сервер MultiMarket запущен: http://localhost:8080")
+	if err := http.ListenAndServe(":8080", nil); err != nil {
+		fmt.Println("Ошибка запуска сервера:", err)
+	}
+}
+
 // Структуры данных строго по ТЗ
 type User struct {
 	ID           string `json:"id"`
 	Name         string `json:"name"`
 	Email        string `json:"email"`
 	Password     string `json:"password"`
-	Role         string `json:"role"`           // "buyer" или "seller"
-	SellerShopID string `json:"sellerShopId"`   // ID магазина или пустая строка
+	Role         string `json:"role"`         // "buyer" или "seller"
+	SellerShopID string `json:"sellerShopId"` // ID магазина или пустая строка
 }
 
 type Shop struct {
@@ -53,30 +77,6 @@ func generateID(prefix string) string {
 	b := make([]byte, 4)
 	rand.Read(b)
 	return fmt.Sprintf("%s_%x", prefix, b)
-}
-
-func main() {
-	// Раздача статических файлов фронтенда
-	http.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "index.html")
-	})
-	http.HandleFunc("/style.css", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "style.css")
-	})
-	http.HandleFunc("/script.js", func(w http.ResponseWriter, r *http.Request) {
-		http.ServeFile(w, r, "script.js")
-	})
-
-	// API Маршруты
-	http.HandleFunc("/api/register", handleRegister)
-	http.HandleFunc("/api/login", handleLogin)
-	http.HandleFunc("/api/shops", handleShops)
-	http.HandleFunc("/api/products", handleProducts)
-
-	fmt.Println("Сервер MultiMarket запущен: http://localhost:8080")
-	if err := http.ListenAndServe(":8080", nil); err != nil {
-		fmt.Println("Ошибка запуска сервера:", err)
-	}
 }
 
 // Регистрация пользователей
